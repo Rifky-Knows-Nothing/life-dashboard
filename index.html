@@ -309,7 +309,14 @@ async function placeName(p){
     const j=await getJSON(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${p.lat}&longitude=${p.lon}&localityLanguage=en`);
     const city=(j.city||'').replace(/^(Arrondissement|District|Province|Arrondissement de|Kreis)\s+/i,'');const n=[j.locality,city&&city!==j.locality?city:null].filter(Boolean).join(', ')||j.principalSubdivision||'Your location';
     cache(k,n);return n;
-  }catch{return 'Your location'}
+  }catch{
+    try{// backup: Transitous reverse geocoder (neighbourhood + city)
+      const r=await getJSON(`https://api.transitous.org/api/v1/reverse-geocode?place=${p.lat},${p.lon}`);
+      const ar=r[0]?.areas||[],lv=l=>ar.find(a=>a.adminLevel===l)?.name;
+      const city=lv(8)||lv(7)||lv(6),hood=lv(10)||lv(9);
+      const n=[hood&&hood!==city?hood:null,city].filter(Boolean).join(', ');if(!n) throw 0;cache(k,n);return n;
+    }catch{return 'Your location'}
+  }
 }
 
 /* ---------- weather ---------- */

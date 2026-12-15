@@ -1,5 +1,5 @@
 // Caches the app shell so it opens instantly; live data always comes from the network.
-const C='today-v4',SHELL=['./','index.html','manifest.webmanifest','icon.svg','icon-192.png'];
+const C='today-v5',SHELL=['./','index.html','manifest.webmanifest','icon.svg','icon-192.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(SHELL)));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==C).map(k=>caches.delete(k)))));self.clients.claim()});
 self.addEventListener('fetch',e=>{
