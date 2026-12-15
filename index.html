@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Today</title>
+<meta name="description" content="Personal life dashboard: weather, nearest buses, trains, shared bikes and prayer times for where you are now.">
+<meta name="theme-color" content="#101512" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f3f1ea" media="(prefers-color-scheme: light)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Today">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#f3f1ea,#101512);--card:light-dark(#fff,#1a201c);--ink:light-dark(#151a17,#eef1ec);
+ --mute:light-dark(#5d655f,#9ba59d);--line:light-dark(#e3e0d6,#2a322d);
+ --bus:#ffd200;--busink:#1a1a1a;--bike:#e2231a;--pray:light-dark(#0b7a5c,#3ccf9f);--warn:#e2231a;--ok:light-dark(#0b7a5c,#3ccf9f);
+ --hero:light-dark(#1d4f91,#173a66);--heroink:#fff;
+ --cond:"Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+a{color:inherit}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--bus);outline-offset:2px}
+
+header.hero{background:var(--hero);color:var(--heroink);padding:calc(env(safe-area-inset-top) + 14px) 18px 22px;padding-left:max(18px,env(safe-area-inset-left));padding-right:max(18px,env(safe-area-inset-right))}
+.top{display:flex;align-items:center;gap:10px;max-width:720px;margin:0 auto}
+.where{flex:1;font-weight:600;font-size:15px;display:flex;align-items:center;gap:6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.where span{overflow:hidden;text-overflow:ellipsis}
+.iconbtn{width:44px;height:44px;border-radius:22px;border:0;background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center;flex:none}
+.iconbtn svg{width:22px;height:22px}
+.iconbtn.spin svg{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.now{max-width:720px;margin:14px auto 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:center}
+.wx-ico{width:84px;height:84px;grid-row:span 2}
+.temp{font:700 68px/1 var(--cond);letter-spacing:-1px}
+.temp small{font-size:22px;font-weight:600;opacity:.8;margin-left:8px;letter-spacing:0}
+.wxline{font-size:16px;opacity:.92}
+.nowcast{max-width:720px;margin:12px auto 0;font-weight:600;font-size:16px;background:rgba(255,255,255,.12);border-radius:12px;padding:10px 14px}
+.hours{max-width:720px;margin:14px auto 0;display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px;scrollbar-width:none}
+.hours::-webkit-scrollbar{display:none}
+.hr{flex:none;width:56px;text-align:center;scroll-snap-align:start;font-size:13px;opacity:.95}
+.hr svg{width:28px;height:28px;display:block;margin:2px auto}
+.hr b{display:block;font:600 18px/1.1 var(--cond)}
+.hr i{font-style:normal;font-size:13px;color:#bfe0ff}
+
+main{max-width:720px;margin:0 auto;padding:16px 14px calc(env(safe-area-inset-bottom) + 40px);display:grid;gap:14px}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;overflow:hidden}
+.card h2{margin:0 0 10px;font:700 22px/1.1 var(--cond);display:flex;align-items:center;gap:10px}
+.card h2 .tag{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;flex:none}
+.card h2 .tag svg{width:20px;height:20px}
+.card h2 .sub{margin-left:auto;font:500 13px Barlow,sans-serif;color:var(--mute)}
+.t-bus{background:var(--bus);color:var(--busink)}.t-train{background:var(--ink);color:var(--bg)}.t-bike{background:var(--bike);color:#fff}.t-pray{background:var(--pray);color:var(--card)}
+.msg{color:var(--mute);font-size:15px;margin:4px 0}
+.msg.err{color:var(--warn)}
+.stop{border-top:1px solid var(--line);padding-top:10px;margin-top:10px}
+.stop:first-of-type{border-top:0;padding-top:0;margin-top:0}
+.stophead{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:6px}
+.stophead a{font-weight:600;text-decoration:none}
+.stophead span{color:var(--mute);font-size:13px;flex:none}
+.dep{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0}
+.line{min-width:44px;padding:3px 7px;border-radius:6px;font:700 16px/1.2 var(--cond);text-align:center;background:var(--bus);color:var(--busink)}
+.dest{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dest small{display:block;color:var(--mute);font-size:13px}
+.when{font:700 20px/1 var(--cond);text-align:right;white-space:nowrap}
+.when small{display:block;font:500 13px Barlow,sans-serif;color:var(--mute);margin-top:2px}
+.late{color:var(--warn)!important}.ontime{color:var(--ok)!important}
+.cancel .dest,.cancel .when{text-decoration:line-through;opacity:.6}
+.bikes{display:grid;gap:8px}
+.bk{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;text-decoration:none;padding:6px 0;border-top:1px solid var(--line)}
+.bk:first-child{border-top:0}
+.bk .n{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bk .n small{display:block;color:var(--mute);font-weight:400;font-size:13px}
+.num{text-align:center;font:700 24px/1 var(--cond)}
+.num small{display:block;font:500 12px Barlow,sans-serif;color:var(--mute)}
+.num.zero{color:var(--mute);opacity:.6}
+.next{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.next b{font:700 40px/1 var(--cond);color:var(--pray)}
+.next span{font-size:17px}
+.prayers{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;text-align:center}
+.pr{padding:8px 2px;border-radius:10px;font-size:13px;color:var(--mute)}
+.pr b{display:block;font:600 19px/1.2 var(--cond);color:var(--ink)}
+.pr.on{background:var(--pray);color:var(--card)}.pr.on b{color:var(--card)}
+.pr.past{opacity:.5}
+@media(max-width:480px){.prayers{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}}
+.foot{color:var(--mute);font-size:13px;text-align:center;padding:4px 10px}
+.foot a{color:var(--mute)}
+
+dialog{border:0;border-radius:20px;padding:0;background:var(--card);color:var(--ink);width:min(520px,94vw);max-height:90vh}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+.dlg{padding:18px;display:grid;gap:14px}
+.dlg h3{margin:0;font:700 24px var(--cond)}
+.dlg label{display:grid;gap:4px;font-weight:600;font-size:15px}
+.dlg select,.dlg input[type=text]{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 10px}
+.chk{display:flex!important;align-items:center;gap:10px;font-weight:500!important}
+.chk input{width:22px;height:22px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.btn{min-height:44px;padding:0 16px;border-radius:22px;border:1px solid var(--line);background:var(--bg);font-weight:600}
+.btn.pri{background:var(--hero);color:#fff;border-color:transparent}
+.results button{display:block;width:100%;text-align:left;min-height:44px;border:0;border-top:1px solid var(--line);background:none;padding:8px 4px}
+.hide{display:none!important}
+.skel{height:14px;border-radius:7px;background:var(--line);margin:10px 0;animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.45}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="top">
+    <div class="where" id="where"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span id="place">Finding you…</span></div>
+    <button class="iconbtn" id="refresh" aria-label="Refresh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v5h-5"/></svg></button>
+    <button class="iconbtn" id="openSettings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+  </div>
+  <div class="now" id="now">
+    <div class="wx-ico" id="wxIcon"></div>
+    <div class="temp" id="temp">--°</div>
+    <div class="wxline" id="wxLine">Loading weather…</div>
+  </div>
+  <div class="nowcast hide" id="nowcast"></div>
+  <div class="hours" id="hours" aria-label="Next hours"></div>
+</header>
+
+<main>
+  <section class="card" id="c-pray">
+    <h2><span class="tag t-pray"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M14.5 3a8 8 0 1 0 6.3 12.9A7 7 0 0 1 14.5 3z"/></svg></span>Prayer times</h2>
+    <div id="prayBody"><div class="skel"></div><div class="skel"></div></div>
+  </section>
+
+  <section class="card" id="c-bus">
+    <h2><span class="tag t-bus"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 3h12a2 2 0 0 1 2 2v11a2 2 0 0 1-1 1.7V20a1 1 0 0 1-1 1h-1a1 1 0 0 1-1-1v-1H8v1a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-2.3A2 2 0 0 1 4 16V5a2 2 0 0 1 2-2zm0 3v5h12V6H6zm1.5 7.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm9 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg></span>Bus, tram &amp; metro<span class="sub" id="busMeta"></span></h2>
+    <div id="busBody"><div class="skel"></div><div class="skel"></div><div class="skel"></div></div>
+  </section>
+
+  <section class="card" id="c-train">
+    <h2><span class="tag t-train"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 2h10a3 3 0 0 1 3 3v10a3 3 0 0 1-2.2 2.9L20 21h-2.4l-2-3H8.4l-2 3H4l2.2-3.1A3 3 0 0 1 4 15V5a3 3 0 0 1 3-3zm-1 4v4h12V6H6zm2 7a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm8 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg></span>Trains<span class="sub" id="trainMeta"></span></h2>
+    <div id="trainBody"><div class="skel"></div><div class="skel"></div></div>
+  </section>
+
+  <section class="card" id="c-bike">
+    <h2><span class="tag t-bike"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="16" r="3.5"/><circle cx="18" cy="16" r="3.5"/><path d="M6 16l4-7h6l2 7M10 9l3 7M14 5h3"/></svg></span>Shared bikes<span class="sub" id="bikeMeta"></span></h2>
+    <div id="bikeBody"><div class="skel"></div><div class="skel"></div></div>
+  </section>
+
+  <p class="foot" id="foot">Weather <a href="https://open-meteo.com/">Open-Meteo</a> · Transit <a href="https://transitous.org/">Transitous</a> &amp; <a href="https://irail.be/">iRail</a> · Bikes <a href="https://citybik.es/">CityBikes</a> · Prayer <a href="https://aladhan.com/">AlAdhan</a></p>
+</main>
+
+<dialog id="settings">
+  <form class="dlg" id="setForm" method="dialog">
+    <h3>Settings</h3>
+    <label>Location
+      <select id="locMode"><option value="gps">Use my current location</option><option value="fixed">Use a fixed place</option></select>
+    </label>
+    <div id="fixedBox" class="hide">
+      <label>Search a place<input type="text" id="placeQ" placeholder="City or street" autocomplete="off"></label>
+      <div class="results" id="placeRes"></div>
+      <p class="msg" id="fixedNow"></p>
+    </div>
+    <label>Prayer calculation method
+      <select id="method">
+        <option value="3">Muslim World League</option>
+        <option value="12">UOIF (France / Belgium)</option>
+        <option value="13">Diyanet (Turkey)</option>
+        <option value="2">ISNA (North America)</option>
+        <option value="5">Egyptian General Authority</option>
+        <option value="4">Umm al-Qura (Makkah)</option>
+        <option value="1">University of Islamic Sciences, Karachi</option>
+        <option value="15">Moonsighting Committee</option>
+        <option value="20">KEMENAG (Indonesia)</option>
+        <option value="11">MUIS (Singapore)</option>
+        <option value="17">JAKIM (Malaysia)</option>
+      </select>
+    </label>
+    <label>Asr time
+      <select id="school"><option value="0">Standard (Shafi'i, Maliki, Hanbali)</option><option value="1">Hanafi</option></select>
+    </label>
+    <div>
+      <p style="margin:0 0 6px;font-weight:600">Show</p>
+      <label class="chk"><input type="checkbox" id="show-pray"> Prayer times</label>
+      <label class="chk"><input type="checkbox" id="show-bus"> Bus, tram &amp; metro</label>
+      <label class="chk"><input type="checkbox" id="show-train"> Trains</label>
+      <label class="chk"><input type="checkbox" id="show-bike"> Shared bikes</label>
+    </div>
+    <div class="row"><button class="btn pri" value="save" id="saveSet">Save</button><button class="btn" value="cancel" formnovalidate>Cancel</button></div>
+  </form>
+</dialog>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem('ld.'+k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem('ld.'+k,JSON.stringify(v))}catch{}}};
+const DEF={locMode:'gps',fixed:null,method:'3',school:'0',show:{pray:true,bus:true,train:true,bike:true}};
+let S=Object.assign({},DEF,store.get('settings',{}));S.show=Object.assign({},DEF.show,S.show);
+let pos=null,busy=false;
+
+/* ---------- helpers ---------- */
+const R=6371e3,rad=x=>x*Math.PI/180;
+function dist(a,b,c,d){const p=rad(c-a),q=rad(d-b),h=Math.sin(p/2)**2+Math.cos(rad(a))*Math.cos(rad(c))*Math.sin(q/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+const walk=m=>Math.max(1,Math.round(m*1.3/80));// 1.3 detour factor, 80 m/min
+const fmtD=m=>m<1000?Math.round(m/10)*10+' m':(m/1000).toFixed(1)+' km';
+const hm=d=>d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
+function inMin(d){const m=Math.round((d-Date.now())/60000);return m<=0?'now':m<60?m+' min':hm(d)}
+const maps=(lat,lon,name)=>`https://www.google.com/maps/dir/?api=1&destination=${lat},${lon}&travelmode=walking`;
+async function getJSON(url,{timeout=12000}={}){
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),timeout);
+  try{const r=await fetch(url,{signal:c.signal});if(!r.ok){const e=new Error('HTTP '+r.status);e.status=r.status;throw e}return await r.json()}
+  finally{clearTimeout(t)}
+}
+function cached(key,maxAgeMs){const c=store.get('c.'+key);return c&&Date.now()-c.t<maxAgeMs?c.v:null}
+function cache(key,v){store.set('c.'+key,{t:Date.now(),v})}
+const show=(id,on)=>$(id).classList.toggle('hide',!on);
+
+/* ---------- weather icons ---------- */
+const SUN='<circle cx="12" cy="12" r="4.5" fill="#ffd200"/><g stroke="#ffd200" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g>';
+const MOON='<path d="M15 3a8 8 0 1 0 6 12.5A7 7 0 0 1 15 3z" fill="#ffe680"/>';
+const CLOUD=(f='#e8eef5')=>`<path d="M7 19h10a4 4 0 0 0 .4-8A5.5 5.5 0 0 0 6.8 9.6 4.7 4.7 0 0 0 7 19z" fill="${f}"/>`;
+function wxSvg(code,day=true){
+  let g;
+  if(code<=1) g=day?SUN:MOON;
+  else if(code===2) g=`<g transform="translate(-3 -3) scale(.8)">${day?SUN:MOON}</g>`+CLOUD();
+  else if(code===3) g=CLOUD('#cfd8e3');
+  else if(code===45||code===48) g=CLOUD('#cfd8e3')+'<path d="M4 21h16M6 23h12" stroke="#cfd8e3" stroke-width="1.6" stroke-linecap="round"/>';
+  else if((code>=71&&code<=77)||code===85||code===86) g='<g transform="translate(0 -3)">'+CLOUD()+'</g><g fill="#fff"><circle cx="8" cy="21" r="1.3"/><circle cx="12" cy="22.5" r="1.3"/><circle cx="16" cy="21" r="1.3"/></g>';
+  else if(code>=95) g='<g transform="translate(0 -3)">'+CLOUD('#9fb0c4')+'</g><path d="M12 16l-2 4h3l-2 4" stroke="#ffd200" stroke-width="2" fill="none" stroke-linejoin="round"/>';
+  else g='<g transform="translate(0 -3)">'+CLOUD('#cfd8e3')+'</g><g stroke="#7cc4ff" stroke-width="2" stroke-linecap="round"><path d="M8 19.5l-1 3M12 19.5l-1 3M16 19.5l-1 3"/></g>';
+  return `<svg viewBox="0 0 24 24" aria-hidden="true">${g}</svg>`;
+}
+const WX={0:'Clear',1:'Mostly clear',2:'Partly cloudy',3:'Overcast',45:'Fog',48:'Freezing fog',51:'Light drizzle',53:'Drizzle',55:'Heavy drizzle',56:'Freezing drizzle',57:'Freezing drizzle',61:'Light rain',63:'Rain',65:'Heavy rain',66:'Freezing rain',67:'Freezing rain',71:'Light snow',73:'Snow',75:'Heavy snow',77:'Snow grains',80:'Rain showers',81:'Rain showers',82:'Violent showers',85:'Snow showers',86:'Snow showers',95:'Thunderstorm',96:'Thunderstorm, hail',99:'Thunderstorm, hail'};
+
+/* ---------- location ---------- */
+function locate(){
+  if(S.locMode==='fixed'&&S.fixed) return Promise.resolve({lat:S.fixed.lat,lon:S.fixed.lon,name:S.fixed.name,fixed:true});
+  return new Promise(res=>{
+    const last=store.get('lastPos')||{lat:51.2194,lon:4.4025,name:'Antwerpen'};// home fallback when location is off
+    if(!navigator.geolocation){res(last?{...last,stale:true}:null);return}
+    navigator.geolocation.getCurrentPosition(
+      p=>{const v={lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy};store.set('lastPos',v);res(v)},
+      ()=>res(last?{...last,stale:true}:null),
+      {enableHighAccuracy:true,timeout:10000,maximumAge:60000});
+  });
+}
+async function placeName(p){
+  if(p.name) return p.name;
+  const k=`geo.${p.lat.toFixed(3)},${p.lon.toFixed(3)}`,c=cached(k,864e5);if(c) return c;
+  try{
+    const j=await getJSON(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${p.lat}&longitude=${p.lon}&localityLanguage=en`);
+    const n=[j.locality||j.city,j.city&&j.city!==j.locality?j.city:null].filter(Boolean).join(', ')||j.principalSubdivision||'Your location';
+    cache(k,n);return n;
+  }catch{return 'Your location'}
+}
+
+/* ---------- weather ---------- */
+async function loadWeather(p){
+  try{
+    const u=`https://api.open-meteo.com/v1/forecast?latitude=${p.lat}&longitude=${p.lon}&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,precipitation,is_day&hourly=temperature_2m,precipitation_probability,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max&minutely_15=precipitation&forecast_days=2&forecast_minutely_15=12&timezone=auto&wind_speed_unit=kmh`;
+    const w=await getJSON(u),c=w.current,d=w.daily;
+    $('wxIcon').innerHTML=wxSvg(c.weather_code,!!c.is_day);
+    $('temp').innerHTML=`${Math.round(c.temperature_2m)}°<small>feels ${Math.round(c.apparent_temperature)}°</small>`;
+    const sr=d.sunrise[0].slice(11),ss=d.sunset[0].slice(11);
+    $('wxLine').textContent=`${WX[c.weather_code]||''} · ${Math.round(d.temperature_2m_min[0])}° / ${Math.round(d.temperature_2m_max[0])}° · wind ${Math.round(c.wind_speed_10m)} km/h · sun ${sr}–${ss}`;
+    // nowcast: next 3h in 15 min steps
+    const mt=w.minutely_15?.time||[],mp=w.minutely_15?.precipitation||[];
+    let nc='';const nowT=Date.now();
+    const idx=mt.findIndex(t=>new Date(t).getTime()+15*60e3>nowT);
+    if(idx>=0){
+      const seq=mp.slice(idx);const wetNow=seq[0]>0.05;
+      const k=seq.findIndex(v=>wetNow?v<=0.05:v>0.05);
+      if(wetNow) nc=k<0?'Rain continuing for the next few hours — take an umbrella.':`Rain now, stopping in about ${k*15||15} min.`;
+      else if(k>=0) nc=`Rain likely in about ${k*15||15} min.`;
+    }
+    $('nowcast').textContent=nc;show('nowcast',!!nc);
+    // hours
+    const ht=w.hourly.time,start=ht.findIndex(t=>new Date(t).getTime()>nowT-3600e3);
+    $('hours').innerHTML=ht.slice(start,start+14).map((t,i)=>{const j=start+i,pp=w.hourly.precipitation_probability[j];
+      return `<div class="hr">${i===0?'Now':esc(t.slice(11,13))}${wxSvg(w.hourly.weather_code[j],!!w.hourly.is_day[j])}<b>${Math.round(w.hourly.temperature_2m[j])}°</b><i>${pp>=20?pp+'%':'&nbsp;'}</i></div>`}).join('');
+  }catch(e){$('wxLine').textContent='Weather unavailable right now.'}
+}
+
+/* ---------- prayer ---------- */
+const PRAY=['Fajr','Sunrise','Dhuhr','Asr','Maghrib','Isha'];
+let prayTimer=null;
+async function loadPrayer(p){
+  const body=$('prayBody');
+  try{
+    const dd=new Date(),ds=`${String(dd.getDate()).padStart(2,'0')}-${String(dd.getMonth()+1).padStart(2,'0')}-${dd.getFullYear()}`;
+    const tm=new Date(dd.getTime()+864e5),ts=`${String(tm.getDate()).padStart(2,'0')}-${String(tm.getMonth()+1).padStart(2,'0')}-${tm.getFullYear()}`;
+    const q=`latitude=${p.lat}&longitude=${p.lon}&method=${S.method}&school=${S.school}`;
+    const [a,b]=await Promise.all([getJSON(`https://api.aladhan.com/v1/timings/${ds}?${q}`),getJSON(`https://api.aladhan.com/v1/timings/${ts}?${q}`).catch(()=>null)]);
+    const T=a.data.timings,hij=a.data.date?.hijri;
+    const at=(base,s)=>{const [h,m]=s.slice(0,5).split(':').map(Number);const x=new Date(base);x.setHours(h,m,0,0);return x};
+    const times=PRAY.map(n=>({n,d:at(dd,T[n])}));
+    const tomorrowFajr=b?at(tm,b.data.timings.Fajr):new Date(times[0].d.getTime()+864e5);
+    const hijS=hij?`${hij.day} ${hij.month?.en} ${hij.year} AH`:'';
+    const draw=()=>{
+      const now=Date.now();
+      let nx=times.find(t=>t.n!=='Sunrise'&&t.d>now);const tmw=!nx;if(tmw) nx={n:'Fajr',d:tomorrowFajr};
+      const mins=Math.round((nx.d-now)/60000),h=Math.floor(mins/60),m=mins%60;
+      body.innerHTML=`<div class="next"><b>${esc(nx.n)} ${hm(nx.d)}</b><span>in ${h?h+' h ':''}${m} min${tmw?' (tomorrow)':''}</span></div>${hijS?`<p class="msg" style="margin:-6px 0 10px">${esc(hijS)}</p>`:''}
+      <div class="prayers">${times.map(t=>`<div class="pr${!tmw&&t.n===nx.n?' on':''}${t.d<now?' past':''}">${esc(t.n)}<b>${hm(t.d)}</b></div>`).join('')}</div>`;
+    };
+    draw();clearInterval(prayTimer);prayTimer=setInterval(draw,30000);
+  }catch(e){body.innerHTML='<p class="msg err">Couldn’t load prayer times. Pull to refresh or try again.</p>'}
+}
+
+/* ---------- transit (Transitous / MOTIS, worldwide) ---------- */
+const TX='https://api.transitous.org/api/';
+const ver={};
+async function tx(ep,qs,versions){
+  const order=ver[ep]?[ver[ep]]:versions;let last;
+  for(const v of order){try{const j=await getJSON(`${TX}${v}/${ep}?${qs}`);ver[ep]=v;return j}catch(e){last=e;if(e.status&&e.status!==404&&e.status!==400) throw e}}
+  throw last;
+}
+const RAIL=['RAIL','HIGHSPEED_RAIL','LONG_DISTANCE','NIGHT_RAIL','REGIONAL_FAST_RAIL','REGIONAL_RAIL','SUBURBAN'];
+const LOCAL=['BUS','TRAM','SUBWAY','METRO','FERRY','COACH','FUNICULAR','CABLE_CAR','AERIAL_LIFT'];
+const isRail=m=>RAIL.includes(m);
+async function stopsNear(p,deg){
+  const j=await tx('map/stops',`min=${p.lat-deg},${p.lon-deg*1.5}&max=${p.lat+deg},${p.lon+deg*1.5}`,['v6','v5','v4','v3','v2','v1']);
+  const arr=Array.isArray(j)?j:(j.stops||j.places||[]);
+  // collapse platforms with the same name into one stop
+  const by=new Map();
+  for(const s of arr){const m=dist(p.lat,p.lon,s.lat,s.lon);const k=s.name;if(!by.has(k)||by.get(k).m>m) by.set(k,{...s,m})}
+  return [...by.values()].sort((a,b)=>a.m-b.m);
+}
+async function stoptimes(stop,modes,n){
+  const qs=`stopId=${encodeURIComponent(stop.stopId)}&n=${n}${modes?'&mode='+modes.join(','):''}`;
+  const j=await tx('stoptimes',qs,['v6','v5','v4','v3','v2','v1']);
+  return (j.stopTimes||[]).filter(s=>s.place&&(s.place.departure||s.place.scheduledDeparture));
+}
+function depRow(s,rail){
+  const pl=s.place,t=new Date(pl.departure||pl.scheduledDeparture),sch=new Date(pl.scheduledDeparture||pl.departure);
+  const delay=Math.round((t-sch)/60000),canc=s.cancelled||s.tripCancelled||pl.cancelled;
+  const line=s.routeShortName||s.displayName||s.tripShortName||s.mode||'';
+  const bg=s.routeColor?'#'+s.routeColor.replace('#',''):'',fg=s.routeTextColor?'#'+s.routeTextColor.replace('#',''):'';
+  const st=bg?` style="background:${esc(bg)};color:${esc(fg||'#fff')}"`:(rail?' style="background:var(--ink);color:var(--bg)"':'');
+  const status=canc?'<small class="late">cancelled</small>':s.realTime?(delay>0?`<small class="late">+${delay} min</small>`:'<small class="ontime">live · on time</small>'):`<small>${hm(t)} sched.</small>`;
+  const trk=pl.track||pl.scheduledTrack;
+  return `<div class="dep${canc?' cancel':''}"><span class="line"${st}>${esc(line)}</span><span class="dest">${esc(s.headsign||s.tripTo?.name||'')}${rail&&trk?`<small>Platform ${esc(trk)}</small>`:''}</span><span class="when">${inMin(t)}${status}</span></div>`;
+}
+async function loadBus(p){
+  const body=$('busBody');
+  try{
+    let stops=await stopsNear(p,0.006);// ~650 m box
+    if(stops.length<2) stops=await stopsNear(p,0.015);
+    const local=stops.filter(s=>!s.modes||s.modes.some(m=>!isRail(m))).slice(0,6);
+    if(!local.length){body.innerHTML='<p class="msg">No stops found nearby.</p>';$('busMeta').textContent='';return}
+    const res=await Promise.all(local.map(s=>stoptimes(s,LOCAL,8).then(d=>({s,d:d.filter(x=>!isRail(x.mode))})).catch(()=>({s,d:[]}))));
+    const withDeps=res.filter(r=>r.d.length).slice(0,3);
+    $('busMeta').textContent='';
+    if(!withDeps.length){body.innerHTML=`<p class="msg">No upcoming departures from ${esc(local[0].name)} (${fmtD(local[0].m)}).</p>`;return}
+    body.innerHTML=withDeps.map(({s,d})=>`<div class="stop"><div class="stophead"><a href="${maps(s.lat,s.lon)}">${esc(s.name)}</a><span>${fmtD(s.m)} · ${walk(s.m)} min walk</span></div>${d.slice(0,4).map(x=>depRow(x,false)).join('')}</div>`).join('');
+  }catch(e){body.innerHTML='<p class="msg err">Couldn’t reach live transit data. Try refresh.</p>'}
+}
+
+/* ---------- trains: iRail in Belgium, Transitous elsewhere ---------- */
+const inBE=p=>p.lat>49.45&&p.lat<51.56&&p.lon>2.5&&p.lon<6.45;
+async function loadTrainBE(p){
+  let st=cached('irailStations',7*864e5);
+  if(!st){const j=await getJSON('https://api.irail.be/v1/stations/?format=json&lang=en');st=j.station.map(s=>({id:s.id,name:s.standardname||s.name,lat:+s.locationY,lon:+s.locationX}));cache('irailStations',st)}
+  const near=st.map(s=>({...s,m:dist(p.lat,p.lon,s.lat,s.lon)})).sort((a,b)=>a.m-b.m).slice(0,2);
+  const boards=await Promise.all(near.map(s=>getJSON(`https://api.irail.be/v1/liveboard/?id=${encodeURIComponent(s.id)}&format=json&lang=en&arrdep=departure&alerts=false`).then(j=>({s,d:j.departures?.departure||[]})).catch(()=>({s,d:[]}))));
+  return boards.filter(b=>b.d.length).slice(0,near[1]&&near[1].m<near[0].m*1.6?2:1).map(({s,d})=>({s,html:d.slice(0,5).map(x=>{
+    const sch=new Date(x.time*1000),delay=Math.round((+x.delay||0)/60),t=new Date(sch.getTime()+delay*60000),canc=x.canceled==='1';
+    const line=x.vehicleinfo?.shortname||'';
+    const status=canc?'<small class="late">cancelled</small>':delay>0?`<small class="late">+${delay} min</small>`:'<small class="ontime">on time</small>';
+    return `<div class="dep${canc?' cancel':''}"><span class="line" style="background:var(--ink);color:var(--bg)">${esc(line)}</span><span class="dest">${esc(x.station)}${x.platform&&x.platform!=='?'?`<small>Platform ${esc(x.platform)}</small>`:''}</span><span class="when">${inMin(t)}${status}</span></div>`}).join('')}));
+}
+async function loadTrainTX(p){
+  const stops=(await stopsNear(p,0.045)).filter(s=>s.modes?s.modes.some(isRail):true).slice(0,8);
+  for(const s of stops){
+    const d=await stoptimes(s,RAIL,6).catch(()=>[]);
+    if(d.length) return [{s,html:d.slice(0,5).map(x=>depRow(x,true)).join('')}];
+  }
+  return [];
+}
+async function loadTrain(p){
+  const body=$('trainBody');
+  try{
+    let r=[];
+    if(inBE(p)){try{r=await loadTrainBE(p)}catch{}}
+    if(!r.length) r=await loadTrainTX(p);
+    $('trainMeta').textContent='';
+    if(!r.length){body.innerHTML='<p class="msg">No train station within about 5 km.</p>';return}
+    body.innerHTML=r.map(({s,html})=>`<div class="stop"><div class="stophead"><a href="${maps(s.lat,s.lon)}">${esc(s.name)}</a><span>${fmtD(s.m)} · ${s.m>2500?'~'+Math.round(s.m*1.3/250)+' min by bike':walk(s.m)+' min walk'}</span></div>${html}</div>`).join('');
+  }catch(e){body.innerHTML='<p class="msg err">Couldn’t reach live train data. Try refresh.</p>'}
+}
+
+/* ---------- bikes (CityBikes: Velo, Villo, Vélib’, Santander…) ---------- */
+async function loadBike(p){
+  const body=$('bikeBody');
+  try{
+    let nets=cached('cbNets',7*864e5);
+    if(!nets){const j=await getJSON('https://api.citybik.es/v2/networks?fields=id,name,location');nets=j.networks.map(n=>({id:n.id,name:n.name,lat:n.location.latitude,lon:n.location.longitude,city:n.location.city}));cache('cbNets',nets)}
+    const cand=nets.map(n=>({...n,m:dist(p.lat,p.lon,n.lat,n.lon)})).filter(n=>n.m<40000).sort((a,b)=>a.m-b.m).slice(0,4);
+    if(!cand.length){body.innerHTML='<p class="msg">No bike-share network found near you.</p>';$('bikeMeta').textContent='';return}
+    const all=(await Promise.all(cand.map(n=>getJSON(`https://api.citybik.es/v2/networks/${encodeURIComponent(n.id)}?fields=name,stations`).then(j=>(j.network.stations||[]).map(s=>({...s,net:n.name,m:dist(p.lat,p.lon,s.latitude,s.longitude)}))).catch(()=>[])))).flat();
+    const near=all.sort((a,b)=>a.m-b.m).slice(0,5);
+    if(!near.length||near[0].m>3000){body.innerHTML='<p class="msg">No bike stations within walking distance.</p>';return}
+    const nets2=[...new Set(near.map(s=>s.net))];
+    $('bikeMeta').textContent=nets2.join(' · ');
+    body.innerHTML='<div class="bikes">'+near.map(s=>{const e=s.extra||{},eb=e.ebikes??e.electric_bikes,ren=e.renting===0||e.status==='CLOSED'||e.online===false;
+      return `<a class="bk" href="${maps(s.latitude,s.longitude)}"><span class="n">${esc((s.name||'').replace(/^\d+\s*-\s*/,''))}<small>${fmtD(s.m)} · ${walk(s.m)} min walk${ren?' · closed':''}${eb?` · ${+eb} e-bike${eb==1?'':'s'}`:''}</small></span>
+      <span class="num${s.free_bikes?'':' zero'}">${+s.free_bikes||0}<small>bikes</small></span><span class="num${s.empty_slots?'':' zero'}">${s.empty_slots==null?'–':+s.empty_slots}<small>docks</small></span></a>`}).join('')+'</div>';
+  }catch(e){body.innerHTML='<p class="msg err">Couldn’t load bike stations. Try refresh.</p>'}
+}
+
+/* ---------- orchestration ---------- */
+function applyVisibility(){for(const k of ['pray','bus','train','bike']) show('c-'+k,S.show[k])}
+async function run(full=true){
+  if(busy) return;busy=true;$('refresh').classList.add('spin');
+  try{
+    if(full||!pos){
+      const p=await locate();
+      if(!p){$('place').textContent='Location off — set a place in settings';$('wxLine').textContent='Turn on location or choose a fixed place.';
+        for(const k of ['pray','bus','train','bike']) $(k+'Body').innerHTML='<p class="msg">Waiting for a location.</p>';return}
+      pos=p;placeName(p).then(n=>$('place').textContent=n+(p.stale?' (last known)':''));
+    }
+    const jobs=[loadWeather(pos)];
+    if(S.show.pray) jobs.push(loadPrayer(pos));
+    if(S.show.bus) jobs.push(loadBus(pos));
+    if(S.show.train) jobs.push(loadTrain(pos));
+    if(S.show.bike) jobs.push(loadBike(pos));
+    await Promise.allSettled(jobs);
+    $('foot').dataset.t=Date.now();
+  }finally{busy=false;$('refresh').classList.remove('spin')}
+}
+$('refresh').addEventListener('click',()=>run(true));
+// live data refresh every 60 s while open; re-locate when app comes back to foreground
+setInterval(()=>{if(document.visibilityState==='visible'&&pos){S.show.bus&&loadBus(pos);S.show.train&&loadTrain(pos);S.show.bike&&loadBike(pos)}},60000);
+let hiddenAt=0;
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')hiddenAt=Date.now();else if(Date.now()-hiddenAt>120000)run(true)});
+
+/* ---------- settings ---------- */
+const dlg=$('settings');let pendingFixed=null;
+function openSettings(){
+  $('locMode').value=S.locMode;$('method').value=S.method;$('school').value=S.school;
+  for(const k in S.show) $('show-'+k).checked=S.show[k];
+  pendingFixed=S.fixed;$('fixedNow').textContent=S.fixed?'Using: '+S.fixed.name:'No place chosen yet.';
+  $('placeRes').innerHTML='';$('placeQ').value='';
+  show('fixedBox',S.locMode==='fixed');
+  dlg.showModal();
+}
+$('openSettings').addEventListener('click',openSettings);
+$('locMode').addEventListener('change',e=>show('fixedBox',e.target.value==='fixed'));
+let qT;
+$('placeQ').addEventListener('input',e=>{clearTimeout(qT);const q=e.target.value.trim();if(q.length<2){$('placeRes').innerHTML='';return}
+  qT=setTimeout(async()=>{try{const j=await getJSON(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(q)}&count=6&language=en`);
+    const r=j.results||[];$('placeRes').innerHTML=r.map((x,i)=>`<button type="button" data-i="${i}">${esc(x.name)}<small style="color:var(--mute)"> — ${esc([x.admin1,x.country].filter(Boolean).join(', '))}</small></button>`).join('')||'<p class="msg">No matches.</p>';
+    $('placeRes').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const x=r[+b.dataset.i];pendingFixed={lat:x.latitude,lon:x.longitude,name:x.name};$('fixedNow').textContent='Using: '+x.name;$('placeRes').innerHTML=''};
+  }catch{$('placeRes').innerHTML='<p class="msg err">Search failed.</p>'}},300)});
+$('setForm').addEventListener('submit',e=>{
+  if(e.submitter?.value!=='save') return;
+  S.locMode=$('locMode').value;S.method=$('method').value;S.school=$('school').value;S.fixed=pendingFixed;
+  if(S.locMode==='fixed'&&!S.fixed) S.locMode='gps';
+  for(const k in S.show) S.show[k]=$('show-'+k).checked;
+  store.set('settings',S);applyVisibility();run(true);
+});
+
+applyVisibility();
+run(true);
+if('serviceWorker' in navigator&&location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
