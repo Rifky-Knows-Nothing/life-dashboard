@@ -91,6 +91,38 @@ section.card{background:var(--card);border:1px solid var(--line);border-radius:1
 .pr.past{opacity:.5}
 @media(max-width:480px){.prayers{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}}
 .foot{color:var(--mute);font-size:13px;text-align:center;padding:4px 10px}
+.nowcast small{font-weight:500;opacity:.75;font-size:12px}
+.bars{display:flex;align-items:flex-end;gap:2px;height:38px;margin-top:8px}
+.bars i{flex:1;background:#7cc4ff;border-radius:2px 2px 0 0;min-height:2px}
+.bars i.z{background:rgba(255,255,255,.2)}
+.barlab{display:flex;justify-content:space-between;font-size:12px;font-weight:500;opacity:.8;margin-top:3px}
+.t-trip{background:var(--hero);color:#fff}.t-air{background:light-dark(#d9e8f5,#22374d);color:light-dark(#1d4f91,#9cc8f5)}
+.linkbtn{margin-left:auto;min-height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);background:none;font:600 14px Barlow,sans-serif}
+.trip{border-top:1px solid var(--line);padding-top:12px;margin-top:12px}
+.trip:first-of-type{border-top:0;padding-top:0;margin-top:0}
+.triphead{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.triphead b{font-size:17px}.triphead span{color:var(--mute);font-size:14px;flex:none}
+.leave{font:700 30px/1.1 var(--cond);margin:4px 0 6px}
+.leave small{font:500 15px Barlow,sans-serif;color:var(--mute);margin-left:6px}
+.legs{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:14px;color:var(--mute)}
+.legs .line{min-width:0;font-size:14px;padding:2px 6px}
+.legs em{font-style:normal;color:var(--ink)}
+.alt{font-size:14px;color:var(--mute);margin-top:6px}
+.alert{background:light-dark(#fdecea,#3a1d1b);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:15px}
+.alert summary{cursor:pointer;font-weight:600;list-style-position:outside;margin-left:16px}
+.alert p{margin:6px 0 0;white-space:pre-line;color:var(--mute);font-size:14px}
+.alert.info{background:light-dark(#eef3f8,#1f2a35)}
+.ram{background:var(--pray);color:var(--card);border-radius:12px;padding:10px 14px;margin-bottom:12px;font-weight:600}
+.ram small{display:block;font-weight:500;opacity:.9;font-size:13px}
+.aqi{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.aqi b{font:700 34px/1 var(--cond)}
+.dot{width:12px;height:12px;border-radius:6px;display:inline-block;align-self:center}
+.pol{display:grid;grid-template-columns:6.5em minmax(0,1fr) 6.5em;gap:10px;align-items:center;padding:5px 0;font-size:15px}
+.pol .bar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.pol .bar i{display:block;height:100%;border-radius:4px}
+.pol span:last-child{text-align:right;color:var(--mute);font-size:14px}
+.plrow{display:flex;align-items:center;gap:10px;border-top:1px solid var(--line);padding:6px 0}
+.plrow span{flex:1}.plrow small{display:block;color:var(--mute)}
 .foot a{color:var(--mute)}
 
 dialog{border:0;border-radius:20px;padding:0;background:var(--card);color:var(--ink);width:min(520px,94vw);max-height:90vh}
@@ -128,6 +160,11 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 </header>
 
 <main>
+  <section class="card" id="c-trip">
+    <h2><span class="tag t-trip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>Leave now<button class="linkbtn" id="editPlaces" type="button">Places</button></h2>
+    <div id="tripBody"></div>
+  </section>
+
   <section class="card" id="c-pray">
     <h2><span class="tag t-pray"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M14.5 3a8 8 0 1 0 6.3 12.9A7 7 0 0 1 14.5 3z"/></svg></span>Prayer times</h2>
     <div id="prayBody"><div class="skel"></div><div class="skel"></div></div>
@@ -148,7 +185,12 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
     <div id="bikeBody"><div class="skel"></div><div class="skel"></div></div>
   </section>
 
-  <p class="foot" id="foot">Weather <a href="https://open-meteo.com/">Open-Meteo</a> · Transit <a href="https://transitous.org/">Transitous</a> &amp; <a href="https://irail.be/">iRail</a> · Bikes <a href="https://citybik.es/">CityBikes</a> · Prayer <a href="https://aladhan.com/">AlAdhan</a></p>
+  <section class="card" id="c-air">
+    <h2><span class="tag t-air"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h8"/></svg></span>Air &amp; pollen</h2>
+    <div id="airBody"><div class="skel"></div><div class="skel"></div></div>
+  </section>
+
+  <p class="foot" id="foot">Weather <a href="https://open-meteo.com/">Open-Meteo</a> · Transit <a href="https://transitous.org/">Transitous</a> &amp; <a href="https://irail.be/">iRail</a> · Rain <a href="https://www.buienradar.be/">Buienradar</a> · Air <a href="https://atmosphere.copernicus.eu/">CAMS</a> · Bikes <a href="https://citybik.es/">CityBikes</a> · Prayer <a href="https://aladhan.com/">AlAdhan</a></p>
 </main>
 
 <dialog id="settings">
@@ -182,13 +224,27 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
     </label>
     <div>
       <p style="margin:0 0 6px;font-weight:600">Show</p>
+      <label class="chk"><input type="checkbox" id="show-trip"> Leave now (your places)</label>
       <label class="chk"><input type="checkbox" id="show-pray"> Prayer times</label>
       <label class="chk"><input type="checkbox" id="show-bus"> Bus, tram &amp; metro</label>
       <label class="chk"><input type="checkbox" id="show-train"> Trains</label>
       <label class="chk"><input type="checkbox" id="show-bike"> Shared bikes</label>
+      <label class="chk"><input type="checkbox" id="show-air"> Air &amp; pollen</label>
     </div>
     <div class="row"><button class="btn pri" value="save" id="saveSet">Save</button><button class="btn" value="cancel" formnovalidate>Cancel</button></div>
   </form>
+</dialog>
+
+<dialog id="placesDlg">
+  <div class="dlg">
+    <h3>Your places</h3>
+    <p class="msg" style="margin:0">The app plans a trip from wherever you are to each place.</p>
+    <div id="plList"></div>
+    <label>Name<input type="text" id="plName" placeholder="Work, Home, Mosque…" maxlength="24" autocomplete="off"></label>
+    <label>Address or stop<input type="text" id="plQ" placeholder="Street and number, or a stop name" autocomplete="off"></label>
+    <div class="results" id="plRes"></div>
+    <div class="row"><button class="btn pri" id="plDone" type="button">Done</button></div>
+  </div>
 </dialog>
 
 <script>
@@ -196,8 +252,8 @@ dialog::backdrop{background:rgba(0,0,0,.5)}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{const v=localStorage.getItem('ld.'+k);return v==null?d:JSON.parse(v)}catch{return d}},set(k,v){try{localStorage.setItem('ld.'+k,JSON.stringify(v))}catch{}}};
-const DEF={locMode:'gps',fixed:null,method:'3',school:'0',show:{pray:true,bus:true,train:true,bike:true}};
-let S=Object.assign({},DEF,store.get('settings',{}));S.show=Object.assign({},DEF.show,S.show);
+const DEF={locMode:'gps',fixed:null,method:'3',school:'0',show:{trip:true,pray:true,bus:true,train:true,bike:true,air:true},places:[]};
+let S=Object.assign({},DEF,store.get('settings',{}));S.show=Object.assign({},DEF.show,S.show);if(!Array.isArray(S.places))S.places=[];
 let pos=null,busy=false;
 
 /* ---------- helpers ---------- */
@@ -270,7 +326,7 @@ async function loadWeather(p){
     $('wxLine').textContent=`${WX[c.weather_code]||''} · ${Math.round(d.temperature_2m_min[0])}° / ${Math.round(d.temperature_2m_max[0])}° · wind ${Math.round(c.wind_speed_10m)} km/h · sun ${sr}–${ss}`+(old?` · as of ${hm(new Date(old))}`:'');
     // nowcast: next 3h in 15 min steps
     const mt=w.minutely_15?.time||[],mp=w.minutely_15?.precipitation||[];
-    let nc='';const nowT=Date.now();
+    let nc='';const nowT=Date.now();omOld=!!old;
     const idx=mt.findIndex(t=>new Date(t).getTime()+15*60e3>nowT);
     if(idx>=0){
       const seq=mp.slice(idx);const wetNow=seq[0]>0.05;
@@ -278,12 +334,60 @@ async function loadWeather(p){
       if(wetNow) nc=k<0?'Rain continuing for the next few hours — take an umbrella.':`Rain now, stopping in about ${k*15||15} min.`;
       else if(k>=0) nc=`Rain likely in about ${k*15||15} min.`;
     }
-    $('nowcast').textContent=nc;show('nowcast',!!nc);
+    omNowcast=nc;renderNowcast();
     // hours
     const ht=w.hourly.time,start=ht.findIndex(t=>new Date(t).getTime()>nowT-3600e3);
     $('hours').innerHTML=ht.slice(start,start+14).map((t,i)=>{const j=start+i,pp=w.hourly.precipitation_probability[j];
       return `<div class="hr">${i===0?'Now':esc(t.slice(11,13))}${wxSvg(w.hourly.weather_code[j],!!w.hourly.is_day[j])}<b>${Math.round(w.hourly.temperature_2m[j])}°</b><i>${pp>=20?pp+'%':'&nbsp;'}</i></div>`}).join('');
   }catch(e){$('wxLine').textContent='Weather unavailable right now.'}
+}
+
+/* ---------- rain nowcast: Buienradar (BE/NL, 5-min radar) ---------- */
+let omNowcast='',omOld=false,br=null;
+const inBR=p=>p.lat>49.3&&p.lat<53.8&&p.lon>2.3&&p.lon<7.4;
+const mmh=v=>v>0?10**((v-109)/32):0;
+const rainWord=x=>x<1?'light rain':x<4?'moderate rain':'heavy rain';
+async function loadRain(p){
+  if(!inBR(p)){br=null;renderNowcast();return}
+  try{
+    const r=await fetch(`https://gpsgadget.buienradar.nl/data/raintext?lat=${p.lat.toFixed(2)}&lon=${p.lon.toFixed(2)}`);
+    if(!r.ok) throw 0;
+    const now=Date.now();
+    const pts=(await r.text()).trim().split(/\r?\n/).map(l=>{const [v,t]=l.split('|');const [h,m]=(t||'').split(':').map(Number);const d=new Date();d.setHours(h,m,0,0);
+      if(d-now>12*36e5)d.setDate(d.getDate()-1);if(now-d>12*36e5)d.setDate(d.getDate()+1);return {d,x:mmh(+v)}}).filter(o=>!isNaN(o.d)&&o.d>now-5*60e3);
+    br=pts.length>=6?pts:null;
+  }catch{br=null}
+  renderNowcast();
+}
+function renderNowcast(){
+  const el=$('nowcast');
+  if(!br){el.textContent=omNowcast;show('nowcast',!!omNowcast&&!omOld);return}
+  const wet=o=>o.x>=0.1,now=Date.now(),mins=d=>Math.max(0,Math.round((d-now)/60000));
+  const k=br.findIndex(o=>wet(br[0])?!wet(o):wet(o));let t;
+  if(wet(br[0])){const spell=k<0?br:br.slice(0,k),pk=Math.max(...spell.map(o=>o.x));
+    t=k<0?`${rainWord(pk)[0].toUpperCase()+rainWord(pk).slice(1)} for the next 2 hours. Take an umbrella.`:`Raining now (${rainWord(pk)}), dry from ${hm(br[k].d)}, in ${mins(br[k].d)} min.`}
+  else if(k>=0){const end=br.slice(k).findIndex(o=>!wet(o)),spell=br.slice(k,end<0?undefined:k+end),pk=Math.max(...spell.map(o=>o.x));
+    t=`${rainWord(pk)[0].toUpperCase()+rainWord(pk).slice(1)} from ${hm(br[k].d)}, in ${mins(br[k].d)} min${end>=0?`, for about ${end*5} min`:''}.`}
+  else t='Dry for the next 2 hours.';
+  const any=br.some(wet),last=br[br.length-1].d;
+  el.innerHTML=`${esc(t)} <small>Buienradar</small>`+(any?`<div class="bars" aria-hidden="true">${br.map(o=>`<i class="${o.x<0.1?'z':''}" style="height:${o.x<0.1?4:Math.min(100,18+Math.log2(1+o.x)*28)}%"></i>`).join('')}</div><div class="barlab"><span>Now</span><span>${hm(new Date((br[0].d.getTime()+last.getTime())/2))}</span><span>${hm(last)}</span></div>`:'');
+  show('nowcast',true);
+}
+
+/* ---------- air & pollen (CAMS via Open-Meteo) ---------- */
+const POL=[['alder_pollen','Alder',[15,90]],['birch_pollen','Birch',[15,90]],['grass_pollen','Grass',[5,20]],['mugwort_pollen','Mugwort',[10,50]],['ragweed_pollen','Ragweed',[10,50]],['olive_pollen','Olive',[15,90]]];
+const AQ=[[20,'Good','#3ccf9f'],[40,'Fair','#9bd35a'],[60,'Moderate','#ffd200'],[80,'Poor','#ff8a1c'],[100,'Very poor','#e2231a'],[1e9,'Extremely poor','#8f1a5a']];
+async function loadAir(p){
+  const body=$('airBody');
+  try{
+    const j=await getJSON(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${p.lat}&longitude=${p.lon}&current=european_aqi,pm2_5,pm10&hourly=${POL.map(x=>x[0]).join(',')},european_aqi&forecast_days=1&timezone=auto`);
+    const c=j.current,a=AQ.find(x=>c.european_aqi<=x[0])||AQ[AQ.length-1];
+    const rows=POL.map(([k,n,[lo,hi]])=>{const v=Math.max(0,...(j.hourly[k]||[]).filter(x=>x!=null));
+      const lv=v<1?null:v<lo?['Low','#3ccf9f',v/lo*33]:v<hi?['Moderate','#ffb000',33+(v-lo)/(hi-lo)*33]:['High','#e2231a',Math.min(100,66+(v-hi)/hi*34)];return {n,v,lv}}).filter(r=>r.lv);
+    const maxAq=Math.max(...(j.hourly.european_aqi||[]).filter(x=>x!=null));
+    body.innerHTML=`<div class="aqi"><span class="dot" style="background:${a[2]}"></span><b>${Math.round(c.european_aqi)}</b><span>${a[1]} air quality now · PM2.5 ${(+c.pm2_5).toFixed(0)} µg/m³${maxAq>c.european_aqi+10?` · up to ${Math.round(maxAq)} later today`:''}</span></div>`+
+      (rows.length?`<p class="msg" style="margin:6px 0 2px">Pollen today, peak</p>`+rows.map(r=>`<div class="pol"><span>${r.n}</span><span class="bar"><i style="width:${r.lv[2].toFixed(0)}%;background:${r.lv[1]}"></i></span><span>${r.lv[0]} · ${Math.round(r.v)}</span></div>`).join(''):'<p class="msg">No pollen in the air today.</p>');
+  }catch(e){body.innerHTML='<p class="msg err">Couldn’t load air quality. Try refresh.</p>'}
 }
 
 /* ---------- prayer ---------- */
@@ -298,14 +402,32 @@ async function loadPrayer(p){
     const [a,b]=await Promise.all([getJSON(`https://api.aladhan.com/v1/timings/${ds}?${q}`),getJSON(`https://api.aladhan.com/v1/timings/${ts}?${q}`).catch(()=>null)]);
     const T=a.data.timings,hij=a.data.date?.hijri;
     const at=(base,s)=>{const [h,m]=s.slice(0,5).split(':').map(Number);const x=new Date(base);x.setHours(h,m,0,0);return x};
-    const times=PRAY.map(n=>({n,d:at(dd,T[n])}));
+    const fri=dd.getDay()===5;
+    const times=PRAY.map(n=>({n:fri&&n==='Dhuhr'?'Jumu’ah':n,d:at(dd,T[n])}));
+    const hm9=hij?+hij.month?.number:0,hd=hij?+hij.day:0,hb=b?.data?.date?.hijri;
+    const imsakT=at(dd,T.Imsak||T.Fajr),imsakN=b?at(tm,b.data.timings.Imsak||b.data.timings.Fajr):new Date(imsakT.getTime()+864e5),magT=at(dd,T.Maghrib);
+    const cd=d=>{const x=Math.max(0,Math.round((d-Date.now())/60000)),h=Math.floor(x/60);return (h?h+' h ':'')+(x%60)+' min'};
+    const banner=()=>{const now=Date.now();
+      if(hm9===9){
+        if(now<imsakT) return `Suhoor ends ${hm(imsakT)}, in ${cd(imsakT)}<small>Ramadan day ${hd} · Fajr ${hm(times[0].d)}</small>`;
+        if(now<magT) return `Iftar ${hm(magT)}, in ${cd(magT)}<small>Ramadan day ${hd} · suhoor ended ${hm(imsakT)}</small>`;
+        if(hb&&+hb.month?.number===10) return `Eid al-Fitr tomorrow, in shaa Allah<small>By the calculated calendar. Confirm the moon sighting with your mosque.</small>`;
+        return `Suhoor ends ${hm(imsakN)} tomorrow, in ${cd(imsakN)}<small>Ramadan day ${hd+1} starts tonight</small>`;
+      }
+      if(hm9===8){const left=(+hij.month?.days||30)-hd+1;return left<=15?`Ramadan starts in about ${left} day${left===1?'':'s'}<small>By the calculated calendar. Confirm the moon sighting with your mosque.</small>`:''}
+      if(hm9===10&&hd===1) return 'Eid Mubarak<small>Eid al-Fitr</small>';
+      if(hm9===12&&hd>=10&&hd<=13) return `Eid Mubarak<small>Eid al-Adha${hd>10?', day '+(hd-9):''}</small>`;
+      if(hm9===12&&hd===9) return 'Day of Arafah<small>Eid al-Adha is tomorrow</small>';
+      if(fri) return now<times[2].d?`Jumu’ah today, Dhuhr time ${hm(times[2].d)}<small>Check your mosque for the khutbah time</small>`:'';
+      return '';};
     const tomorrowFajr=b?at(tm,b.data.timings.Fajr):new Date(times[0].d.getTime()+864e5);
     const hijS=hij?`${hij.day} ${hij.month?.en} ${hij.year} AH`:'';
     const draw=()=>{
       const now=Date.now();
       let nx=times.find(t=>t.n!=='Sunrise'&&t.d>now);const tmw=!nx;if(tmw) nx={n:'Fajr',d:tomorrowFajr};
       const mins=Math.round((nx.d-now)/60000),h=Math.floor(mins/60),m=mins%60;
-      body.innerHTML=`<div class="next"><b>${esc(nx.n)} ${hm(nx.d)}</b><span>in ${h?h+' h ':''}${m} min${tmw?' (tomorrow)':''}</span></div>${hijS?`<p class="msg" style="margin:-6px 0 10px">${esc(hijS)}</p>`:''}
+      const bn=banner();
+      body.innerHTML=(bn?`<div class="ram">${bn}</div>`:'')+`<div class="next"><b>${esc(nx.n)} ${hm(nx.d)}</b><span>in ${h?h+' h ':''}${m} min${tmw?' (tomorrow)':''}</span></div>${hijS?`<p class="msg" style="margin:-6px 0 10px">${esc(hijS)}</p>`:''}
       <div class="prayers">${times.map(t=>`<div class="pr${!tmw&&t.n===nx.n?' on':''}${t.d<now?' past':''}">${esc(t.n)}<b>${hm(t.d)}</b></div>`).join('')}</div>`;
     };
     draw();clearInterval(prayTimer);prayTimer=setInterval(draw,30000);
@@ -368,7 +490,8 @@ async function loadBus(p){
     const withDeps=res.filter(r=>r.d.length).slice(0,3);
     $('busMeta').textContent='';
     if(!withDeps.length){body.innerHTML=`<p class="msg">No upcoming departures from ${esc(local[0].name)} (${fmtD(local[0].m)}).</p>`;return}
-    body.innerHTML=withDeps.map(({s,d})=>`<div class="stop"><div class="stophead"><a href="${maps(s.lat,s.lon)}">${esc(s.name)}</a><span>${fmtD(s.m)} · ${walk(s.m)} min walk</span></div>${d.slice(0,4).map(x=>depRow(x,false)).join('')}</div>`).join('');
+    const al=new Map();for(const {d} of withDeps)for(const x of d.slice(0,8))for(const a of (x.place.alerts||[]))if(a.headerText&&!al.has(a.headerText))al.set(a.headerText,a);
+    body.innerHTML=[...al.values()].slice(0,3).map(a=>`<details class="alert"><summary>${esc(a.headerText)}</summary>${a.descriptionText?`<p>${esc(a.descriptionText)}</p>`:''}</details>`).join('')+withDeps.map(({s,d})=>`<div class="stop"><div class="stophead"><a href="${maps(s.lat,s.lon)}">${esc(s.name)}</a><span>${fmtD(s.m)} · ${walk(s.m)} min walk</span></div>${d.slice(0,4).map(x=>depRow(x,false)).join('')}</div>`).join('');
   }catch(e){body.innerHTML='<p class="msg err">Couldn’t reach live transit data. Try refresh.</p>'}
 }
 
@@ -394,6 +517,16 @@ async function loadTrainTX(p){
   }
   return [];
 }
+async function disruptions(stationName){
+  try{
+    const j=await getJSON('https://api.irail.be/v1/disturbances/?format=json&lang=en');
+    const all=j.disturbance||[],key=String(stationName).split(/[-\s]/)[0].toLowerCase();
+    const live=all.filter(d=>d.type!=='planned'&&!/situation restored|normal service|trafic r[ée]tabli|hersteld/i.test(d.title)).slice(0,4);
+    const works=all.filter(d=>d.type==='planned'&&(d.title+' '+d.description).toLowerCase().includes(key));
+    const item=(d,cls='')=>`<details class="alert${cls}"><summary>${esc(d.title)}</summary><p>${esc(String(d.description||'').replace(/\n{3,}/g,'\n\n').trim())}</p></details>`;
+    return live.map(d=>item(d)).join('')+(works.length?`<details class="alert info"><summary>${works.length} planned work${works.length>1?'s':''} affecting ${esc(stationName.split(/[-\s]/)[0])}</summary>${works.map(d=>`<p><b>${esc(d.title)}</b><br>${esc(String(d.description||'').split('\n')[0])}</p>`).join('')}</details>`:'');
+  }catch{return ''}
+}
 async function loadTrain(p){
   const body=$('trainBody');
   try{
@@ -402,9 +535,63 @@ async function loadTrain(p){
     if(!r.length) r=await loadTrainTX(p);
     $('trainMeta').textContent='';
     if(!r.length){body.innerHTML='<p class="msg">No train station within about 5 km.</p>';return}
-    body.innerHTML=r.map(({s,html})=>`<div class="stop"><div class="stophead"><a href="${maps(s.lat,s.lon)}">${esc(s.name)}</a><span>${fmtD(s.m)} · ${s.m>2500?'~'+Math.round(s.m*1.3/250)+' min by bike':walk(s.m)+' min walk'}</span></div>${html}</div>`).join('');
+    const dis=inBE(p)?await disruptions(r[0].s.name):'';
+    body.innerHTML=dis+r.map(({s,html})=>`<div class="stop"><div class="stophead"><a href="${maps(s.lat,s.lon)}">${esc(s.name)}</a><span>${fmtD(s.m)} · ${s.m>2500?'~'+Math.round(s.m*1.3/250)+' min by bike':walk(s.m)+' min walk'}</span></div>${html}</div>`).join('');
   }catch(e){body.innerHTML='<p class="msg err">Couldn’t reach live train data. Try refresh.</p>'}
 }
+
+/* ---------- leave now: trips to saved places (Transitous planner) ---------- */
+const durTxt=sec=>{const m=Math.max(1,Math.round(sec/60));return m<60?m+' min':Math.floor(m/60)+' h '+(m%60?m%60+' min':'')};
+async function planTo(p,pl){
+  const j=await tx('plan',`fromPlace=${p.lat},${p.lon}&toPlace=${pl.lat},${pl.lon}&numItineraries=4`,['v6','v5','v4','v3','v2','v1']);
+  const now=Date.now();
+  const its=(j.itineraries||[]).filter(i=>new Date(i.startTime)>=now-60e3&&i.legs.some(l=>l.mode!=='WALK')).sort((a,b)=>new Date(a.endTime)-new Date(b.endTime)||new Date(b.startTime)-new Date(a.startTime));
+  const walkSec=(j.direct||[]).find(d=>d.legs?.every(l=>l.mode==='WALK'))?.duration;
+  return {its,walkSec};
+}
+function legsHtml(it){
+  return it.legs.filter(l=>l.mode!=='WALK'||l.duration>=60).map(l=>l.mode==='WALK'?`<span>Walk ${durTxt(l.duration)}</span>`:
+    `<span class="line"${badge(l.routeColor,l.routeTextColor,isRail(l.mode))}>${esc(l.routeShortName||l.displayName||l.mode)}</span><span>from <em>${esc(String(l.from?.name||'').replace(/^Antwerpen\s+/,'').replace(/\s+(perron|platform|quai|bay|track|spoor|voie)\s*\S*$/i,''))}</em>${l.realTime&&l.scheduledStartTime&&new Date(l.startTime)-new Date(l.scheduledStartTime)>=60e3?` <span class="late">+${Math.round((new Date(l.startTime)-new Date(l.scheduledStartTime))/60000)}</span>`:''}</span>`).join('<span aria-hidden="true">›</span>');
+}
+async function loadTrips(p){
+  const body=$('tripBody');
+  if(!S.places.length){body.innerHTML='<p class="msg">Add places like home, work or the mosque, and this shows when to leave and which bus or tram to take.</p><button class="btn pri" type="button" id="addFirst">Add a place</button>';$('addFirst').onclick=openPlaces;return}
+  if(!body.querySelector('.trip')) body.innerHTML=S.places.map(()=>'<div class="skel"></div>').join('');
+  const res=await Promise.all(S.places.map(pl=>dist(p.lat,p.lon,pl.lat,pl.lon)<250?{pl,here:true}:planTo(p,pl).then(r=>({pl,...r})).catch(()=>({pl,err:true}))));
+  body.innerHTML=res.map(({pl,here,err,its,walkSec})=>{
+    const head=`<div class="triphead"><b>To ${esc(pl.name)}</b>`;
+    if(here) return `<div class="trip">${head}<span>You’re here</span></div></div>`;
+    if(err) return `<div class="trip">${head}</div><p class="msg err">Couldn’t plan this trip right now.</p></div>`;
+    const it=its[0],walkEnd=walkSec?Date.now()+walkSec*1000:null;
+    if(!it||walkEnd&&walkEnd<=new Date(it.endTime).getTime()+120e3){
+      if(!walkSec) return `<div class="trip">${head}</div><p class="msg">No connection found in the next hours.</p></div>`;
+      return `<div class="trip">${head}<span>arrive ${hm(new Date(walkEnd))}</span></div><div class="leave">Walk, ${durTxt(walkSec)}<small>faster than transit</small></div><div class="legs"><a href="https://www.google.com/maps/dir/?api=1&destination=${pl.lat},${pl.lon}&travelmode=walking">Directions</a></div></div>`;
+    }
+    const st=new Date(it.startTime),lm=Math.round((st-Date.now())/60000),nx=its[1];
+    return `<div class="trip">${head}<span>arrive ${hm(new Date(it.endTime))}</span></div>
+      <div class="leave${lm<=1?' late':''}">${lm<=1?'Leave now':'Leave in '+lm+' min'}<small>${hm(st)} · ${durTxt(it.duration)}</small></div>
+      <div class="legs">${legsHtml(it)}</div>
+      <p class="alt">${nx?`Next: leave ${hm(new Date(nx.startTime))}, arrive ${hm(new Date(nx.endTime))}`:''}${walkSec&&walkSec<1800?`${nx?' · ':''}Walking takes ${durTxt(walkSec)}`:''}</p></div>`;
+  }).join('');
+}
+const pdlg=$('placesDlg');
+function renderPlaces(){$('plList').innerHTML=S.places.map((x,i)=>`<div class="plrow"><span>${esc(x.name)}<small>${esc(x.addr||'')}</small></span><button class="btn" type="button" data-rm="${i}">Remove</button></div>`).join('')}
+function openPlaces(){renderPlaces();$('plName').value='';$('plQ').value='';$('plRes').innerHTML='';pdlg.showModal()}
+$('editPlaces').addEventListener('click',openPlaces);
+$('plList').addEventListener('click',e=>{const b=e.target.closest('[data-rm]');if(!b)return;S.places.splice(+b.dataset.rm,1);store.set('settings',S);renderPlaces()});
+$('plDone').addEventListener('click',()=>{pdlg.close();if(pos)loadTrips(pos)});
+let plT;
+$('plQ').addEventListener('input',e=>{clearTimeout(plT);const q=e.target.value.trim();if(q.length<3){$('plRes').innerHTML='';return}
+  plT=setTimeout(async()=>{try{
+    const bias=pos?`&place=${pos.lat},${pos.lon}&placeBias=5`:'';
+    const r=(await tx('geocode',`text=${encodeURIComponent(q)}${bias}&numResults=6`,['v1'])).slice(0,6);
+    const area=x=>{const a=(x.areas||[]).filter(a=>a.adminLevel>=8).sort((a,b)=>a.adminLevel-b.adminLevel)[0];return [x.zip,a?.name].filter(Boolean).join(' ')};
+    $('plRes').innerHTML=r.map((x,i)=>`<button type="button" data-i="${i}">${esc(x.name)}<small style="color:var(--mute)"> — ${esc(x.type==='STOP'?'stop':area(x))}</small></button>`).join('')||'<p class="msg">No matches.</p>';
+    $('plRes').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;const x=r[+b.dataset.i];
+      if(S.places.length>=5){$('plRes').innerHTML='<p class="msg err">Up to 5 places. Remove one first.</p>';return}
+      S.places.push({name:$('plName').value.trim()||x.name,addr:[x.name,area(x)].filter(Boolean).join(', '),lat:x.lat,lon:x.lon});
+      store.set('settings',S);renderPlaces();$('plName').value='';$('plQ').value='';$('plRes').innerHTML=''};
+  }catch{$('plRes').innerHTML='<p class="msg err">Search failed.</p>'}},350)});
 
 /* ---------- bikes (CityBikes: Velo, Villo, Vélib’, Santander…) ---------- */
 async function loadBike(p){
@@ -426,17 +613,20 @@ async function loadBike(p){
 }
 
 /* ---------- orchestration ---------- */
-function applyVisibility(){for(const k of ['pray','bus','train','bike']) show('c-'+k,S.show[k])}
+const CARDS=['trip','pray','bus','train','bike','air'];
+function applyVisibility(){for(const k of CARDS) show('c-'+k,S.show[k])}
 async function run(full=true){
   if(busy) return;busy=true;$('refresh').classList.add('spin');
   try{
     if(full||!pos){
       const p=await locate();
       if(!p){$('place').textContent='Location off — set a place in settings';$('wxLine').textContent='Turn on location or choose a fixed place.';
-        for(const k of ['pray','bus','train','bike']) $(k+'Body').innerHTML='<p class="msg">Waiting for a location.</p>';return}
+        for(const k of CARDS) $(k+'Body').innerHTML='<p class="msg">Waiting for a location.</p>';return}
       pos=p;placeName(p).then(n=>$('place').textContent=n+(p.stale?' (last known)':''));
     }
-    const jobs=[loadWeather(pos)];
+    const jobs=[loadWeather(pos),loadRain(pos)];
+    if(S.show.trip) jobs.push(loadTrips(pos));
+    if(S.show.air) jobs.push(loadAir(pos));
     if(S.show.pray) jobs.push(loadPrayer(pos));
     if(S.show.bus) jobs.push(loadBus(pos));
     if(S.show.train) jobs.push(loadTrain(pos));
@@ -447,7 +637,10 @@ async function run(full=true){
 }
 $('refresh').addEventListener('click',()=>run(true));
 // live data refresh every 60 s while open; re-locate when app comes back to foreground
-setInterval(()=>{if(document.visibilityState==='visible'&&pos){S.show.bus&&loadBus(pos);S.show.train&&loadTrain(pos);S.show.bike&&loadBike(pos)}},60000);
+let tick=0;
+setInterval(()=>{if(document.visibilityState!=='visible'||!pos)return;tick++;
+  S.show.bus&&loadBus(pos);S.show.train&&loadTrain(pos);S.show.bike&&loadBike(pos);
+  if(tick%3===0){S.show.trip&&loadTrips(pos);loadRain(pos)} else renderNowcast();},60000);
 let hiddenAt=0;
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')hiddenAt=Date.now();else if(Date.now()-hiddenAt>120000)run(true)});
 
