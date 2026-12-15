@@ -251,7 +251,7 @@ async function placeName(p){
   const k=`geo.${p.lat.toFixed(3)},${p.lon.toFixed(3)}`,c=cached(k,864e5);if(c) return c;
   try{
     const j=await getJSON(`https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${p.lat}&longitude=${p.lon}&localityLanguage=en`);
-    const n=[j.locality||j.city,j.city&&j.city!==j.locality?j.city:null].filter(Boolean).join(', ')||j.principalSubdivision||'Your location';
+    const city=(j.city||'').replace(/^(Arrondissement|District|Province|Arrondissement de|Kreis)\s+/i,'');const n=[j.locality,city&&city!==j.locality?city:null].filter(Boolean).join(', ')||j.principalSubdivision||'Your location';
     cache(k,n);return n;
   }catch{return 'Your location'}
 }
@@ -325,7 +325,8 @@ async function stopsNear(p,deg){
   const arr=Array.isArray(j)?j:(j.stops||j.places||[]);
   // collapse platforms with the same name into one stop
   const by=new Map();
-  for(const s of arr){const m=dist(p.lat,p.lon,s.lat,s.lon);const k=s.name;if(!by.has(k)||by.get(k).m>m) by.set(k,{...s,m})}
+  for(const s0 of arr){const name=String(s0.name||'').replace(/\s+(perron|platform|quai|bay|track|spoor|voie)\s*\S*$/i,'').trim();const s={...s0,name,m:dist(p.lat,p.lon,s0.lat,s0.lon)};const k=name;
+    if(by.has(k)){const o=by.get(k);o.modes=[...new Set([...(o.modes||[]),...(s.modes||[])])];if(s.m<o.m){o.m=s.m;o.lat=s.lat;o.lon=s.lon}}else by.set(k,s)}
   return [...by.values()].sort((a,b)=>a.m-b.m);
 }
 async function stoptimes(stop,modes,n){
@@ -333,12 +334,22 @@ async function stoptimes(stop,modes,n){
   const j=await tx('stoptimes',qs,['v6','v5','v4','v3','v2','v1']);
   return (j.stopTimes||[]).filter(s=>s.place&&(s.place.departure||s.place.scheduledDeparture));
 }
+const hex=c=>{c=String(c||'').replace('#','');return /^[0-9a-f]{6}$/i.test(c)?c:null};
+const lum=c=>{const v=[0,2,4].map(i=>parseInt(c.slice(i,i+2),16)/255).map(x=>x<=.03928?x/12.92:((x+.055)/1.055)**2.4);return .2126*v[0]+.7152*v[1]+.0722*v[2]};
+const contrast=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+function badge(bgc,fgc,rail){
+  const bg=hex(bgc);
+  if(!bg) return rail?' style="background:var(--ink);color:var(--bg)"':'';
+  let fg=hex(fgc);
+  if(!fg||contrast(bg,fg)<3) fg=contrast(bg,'ffffff')>=contrast(bg,'111111')?'ffffff':'111111';
+  const edge=lum(bg)>.8?';box-shadow:inset 0 0 0 1.5px #0004':'';
+  return ` style="background:#${bg};color:#${fg}${edge}"`;
+}
 function depRow(s,rail){
   const pl=s.place,t=new Date(pl.departure||pl.scheduledDeparture),sch=new Date(pl.scheduledDeparture||pl.departure);
   const delay=Math.round((t-sch)/60000),canc=s.cancelled||s.tripCancelled||pl.cancelled;
   const line=s.routeShortName||s.displayName||s.tripShortName||s.mode||'';
-  const bg=s.routeColor?'#'+s.routeColor.replace('#',''):'',fg=s.routeTextColor?'#'+s.routeTextColor.replace('#',''):'';
-  const st=bg?` style="background:${esc(bg)};color:${esc(fg||'#fff')}"`:(rail?' style="background:var(--ink);color:var(--bg)"':'');
+  const st=badge(s.routeColor,s.routeTextColor,rail);
   const status=canc?'<small class="late">cancelled</small>':s.realTime?(delay>0?`<small class="late">+${delay} min</small>`:'<small class="ontime">live · on time</small>'):`<small>${hm(t)} sched.</small>`;
   const trk=pl.track||pl.scheduledTrack;
   return `<div class="dep${canc?' cancel':''}"><span class="line"${st}>${esc(line)}</span><span class="dest">${esc(s.headsign||s.tripTo?.name||'')}${rail&&trk?`<small>Platform ${esc(trk)}</small>`:''}</span><span class="when">${inMin(t)}${status}</span></div>`;
@@ -365,6 +376,7 @@ async function loadTrainBE(p){
   if(!st){const j=await getJSON('https://api.irail.be/v1/stations/?format=json&lang=en');st=j.station.map(s=>({id:s.id,name:s.standardname||s.name,lat:+s.locationY,lon:+s.locationX}));cache('irailStations',st)}
   const near=st.map(s=>({...s,m:dist(p.lat,p.lon,s.lat,s.lon)})).sort((a,b)=>a.m-b.m).slice(0,2);
   const boards=await Promise.all(near.map(s=>getJSON(`https://api.irail.be/v1/liveboard/?id=${encodeURIComponent(s.id)}&format=json&lang=en&arrdep=departure&alerts=false`).then(j=>({s,d:j.departures?.departure||[]})).catch(()=>({s,d:[]}))));
+  boards.forEach(b=>b.d.sort((x,y)=>(+x.time+(+x.delay||0))-(+y.time+(+y.delay||0))));
   return boards.filter(b=>b.d.length).slice(0,near[1]&&near[1].m<near[0].m*1.6?2:1).map(({s,d})=>({s,html:d.slice(0,5).map(x=>{
     const sch=new Date(x.time*1000),delay=Math.round((+x.delay||0)/60),t=new Date(sch.getTime()+delay*60000),canc=x.canceled==='1';
     const line=x.vehicleinfo?.shortname||'';
